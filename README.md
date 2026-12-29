@@ -21,7 +21,7 @@ Players can also use `/rtp overworld`, `/rtp nether`, or `/rtp end`. `/wild` is 
 Edit `plugins/DonutRTP/config.yml`:
 - Set each dimension's `world` to your actual Bukkit world name.
 - Configure `center-x`, `center-z`, and `radius` separately for each dimension.
-- Set `enabled: false` to hide availability for a dimension (the menu entry remains visible but reports unavailable).
+- Set `enabled: false` to disable a dimension (its menu entry remains visible but reports unavailable).
 - Set `settings.cooldown-seconds` to configure a cooldown.
 
 Use `/rtp reload` after editing the config.
