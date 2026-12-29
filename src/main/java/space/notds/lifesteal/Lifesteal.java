@@ -200,7 +200,6 @@ public final class Lifesteal extends JavaPlugin implements Listener {
         Location loc=parseKey(holder.beacon());
         if(loc==null || !beacons.contains(holder.beacon()) || loc.getBlock().getType()!=Material.BEACON) { p.sendMessage(ChatColor.RED+"This revive beacon is no longer valid."); p.closeInventory(); beacons.remove(holder.beacon()); saveData(); return; }
         beacons.remove(holder.beacon()); loc.getBlock().setType(Material.AIR);
-        loc.getWorld().dropItemNaturally(loc, new ItemStack(Material.AIR));
         Bukkit.getBanList(BanList.Type.NAME).pardon(name);
         eliminated.remove(name); hearts.put(id,Math.max(1,Math.min(maxHearts(),getConfig().getInt("settings.revived-hearts",10))));
         pendingRevivalEffect.add(id); saveData();
