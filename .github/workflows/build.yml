@@ -73,7 +73,9 @@ jobs:
             git commit -m "chore: release v$version"
           fi
           git tag "v$version"
-          git push origin HEAD:main "v$version"
+          # Push only the version tag. The version is injected into pom.xml and plugin.yml
+          # for this build; avoiding a branch push prevents races with concurrent commits.
+          git push origin "v$version"
 
       - name: Build plugin
         run: mvn --batch-mode clean package
