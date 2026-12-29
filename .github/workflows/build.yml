@@ -1,4 +1,4 @@
-name: Build and Release
+name: DonutRTP Build and Release
 on:
   push:
     branches: [ main ]
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: donutsmpspawn-release
+  group: donutrtp-release
   cancel-in-progress: false
 
 jobs:
@@ -81,8 +81,8 @@ jobs:
       - name: Upload JAR as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DonutSMPSPawn
-          path: target/DonutSMPSPawn.jar
+          name: DonutRTP
+          path: target/DonutRTP.jar
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -90,6 +90,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: DonutSMPSPawn v${{ steps.version.outputs.version }}
+          name: DonutRTP v${{ steps.version.outputs.version }}
           generate_release_notes: true
-          files: target/DonutSMPSPawn.jar
+          files: target/DonutRTP.jar
