@@ -1,27 +1,95 @@
-name: Build
+name: Build and Release
 on:
   push:
     branches: [ main ]
-    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
+
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: donutsmpspawn-release
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
+
+      # Pull requests are compile/test checks only. Main-branch pushes and
+      # manual runs create a versioned GitHub Release.
+      - name: Increment plugin version
+        if: github.event_name != 'pull_request'
+        id: version
+        shell: bash
+        run: |
+          git fetch --tags --force
+          latest_tag="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+          if [ -z "$latest_tag" ]; then
+            version="$(sed -n 's:.*<version>\([^<]*\)</version>.*:\1:p' pom.xml | head -n 1)"
+            [ -n "$version" ] || version="1.0.0"
+          else
+            version="${latest_tag#v}"
+            IFS='.' read -r major minor patch <<< "$version"
+            patch=$((patch + 1))
+            version="${major}.${minor}.${patch}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          VERSION="$version" python3 - <<'PY'
+          import os, re
+          version = os.environ["VERSION"]
+          with open("pom.xml", encoding="utf-8") as f:
+              pom = f.read()
+          pom, count = re.subn(r'(<artifactId>donutsmpspawn</artifactId>\s*<version>)[^<]+(</version>)',
+                               rf'\g<1>{version}\g<2>', pom, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate project version in pom.xml")
+          with open("pom.xml", "w", encoding="utf-8") as f:
+              f.write(pom)
+          with open("src/main/resources/plugin.yml", encoding="utf-8") as f:
+              plugin = f.read()
+          plugin, count = re.subn(r'(?m)^version: .+$', f'version: {version}', plugin, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate plugin.yml version")
+          with open("src/main/resources/plugin.yml", "w", encoding="utf-8") as f:
+              f.write(plugin)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pom.xml src/main/resources/plugin.yml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: release v$version"
+          fi
+          git tag "v$version"
+          git push origin HEAD:main "v$version"
+
       - name: Build plugin
         run: mvn --batch-mode clean package
-      - name: Upload JAR
+
+      - name: Upload JAR as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: DonutSMPSPawn
           path: target/DonutSMPSPawn.jar
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: DonutSMPSPawn v${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          files: target/DonutSMPSPawn.jar
