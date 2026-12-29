@@ -1,22 +1,26 @@
-name: DonutRTP
+name: Lifesteal
 version: 1.0.0
-main: space.notds.spawn.DonutRTP
+main: space.notds.lifesteal.Lifesteal
 api-version: '1.21'
 author: Pr0jectile Studios
-description: DonutSMP-style random teleport menu for the Overworld, Nether, and End.
+description: Lifesteal hearts, craftable heart items, and revive beacons.
 commands:
-  rtp:
-    description: Open the random teleport menu or choose a dimension.
-    usage: /rtp [overworld|nether|end|reload]
-    aliases: [wild]
-    permission: donutrtp.use
+  withdraw:
+    description: Withdraw hearts into physical Heart items.
+    usage: /withdraw [amount]
+    permission: lifesteal.use
+  hearts:
+    description: Check your current hearts.
+    usage: /hearts
+    permission: lifesteal.use
+  lifesteal:
+    description: Lifesteal administration.
+    usage: /lifesteal <reload|sethearts>
+    permission: lifesteal.admin
 permissions:
-  donutrtp.use:
-    description: Allows use of the RTP menu.
+  lifesteal.use:
+    description: Allows use of Lifesteal commands and items.
     default: true
-  donutrtp.admin:
-    description: Allows reloading RTP configuration.
-    default: op
-  donutrtp.bypass.cooldown:
-    description: Bypasses the RTP cooldown.
+  lifesteal.admin:
+    description: Allows Lifesteal administration.
     default: op
