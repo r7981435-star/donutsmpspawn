@@ -1,26 +1,22 @@
-name: DonutSMPSPawn
+name: DonutRTP
 version: 1.0.0
-main: space.notds.spawn.DonutSMPSPawn
+main: space.notds.spawn.DonutRTP
 api-version: '1.21'
 author: Pr0jectile Studios
-description: Multi-spawn selector with a cancellable five-second teleport warmup.
+description: DonutSMP-style random teleport menu for the Overworld, Nether, and End.
 commands:
-  spawn:
-    description: Open the spawn selector.
-    usage: /spawn
-    permission: donutspawn.use
-  setspawn:
-    description: Create or update a named spawn at your location.
-    usage: /setspawn <name>
-    permission: donutspawn.admin
-  delspawn:
-    description: Delete a named spawn.
-    usage: /delspawn <name>
-    permission: donutspawn.admin
+  rtp:
+    description: Open the random teleport menu or choose a dimension.
+    usage: /rtp [overworld|nether|end|reload]
+    aliases: [wild]
+    permission: donutrtp.use
 permissions:
-  donutspawn.use:
-    description: Allows use of the spawn selector.
+  donutrtp.use:
+    description: Allows use of the RTP menu.
     default: true
-  donutspawn.admin:
-    description: Allows creating and deleting spawn locations.
+  donutrtp.admin:
+    description: Allows reloading RTP configuration.
+    default: op
+  donutrtp.bypass.cooldown:
+    description: Bypasses the RTP cooldown.
     default: op
