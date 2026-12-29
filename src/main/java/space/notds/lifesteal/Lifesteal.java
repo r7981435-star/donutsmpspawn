@@ -135,7 +135,13 @@ public final class Lifesteal extends JavaPlugin implements Listener {
         int before=getHearts(victimId);
         int after=before-1;
         Player killer=victim.getKiller();
-        if(killer!=null && !killer.getUniqueId().equals(victimId)) setHearts(killer.getUniqueId(),getHearts(killer.getUniqueId())+1);
+        boolean playerKill=killer!=null && !killer.getUniqueId().equals(victimId);
+        if(playerKill) {
+            setHearts(killer.getUniqueId(),getHearts(killer.getUniqueId())+1);
+        } else {
+            // Environmental deaths drop the lost heart as a physical, usable Heart item.
+            e.getDrops().add(heartItem(1));
+        }
         if(after<=0) {
             hearts.put(victimId,0);
             eliminated.put(victim.getName(),victimId);
