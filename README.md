@@ -1,37 +1,34 @@
-# DonutSMPSPawn
+# DonutRTP
 
-A lightweight Paper plugin that provides a multi-location spawn selector with a cancellable five-second teleport warmup.
+A DonutSMP-style random teleport plugin for Paper. Run `/rtp` to open the classic three-dimension selector.
 
-## Requirements
-- Paper or a compatible Bukkit server
-- Java 21+
+## Menu
+- Overworld (grass block)
+- Nether (netherrack)
+- End (end stone)
 
-## Commands
-| Command | Description | Permission |
-|---|---|---|
-| /spawn | Opens the spawn selector menu | donutspawn.use |
-| /setspawn <name> | Saves or replaces a spawn at your current location | donutspawn.admin |
-| /delspawn <name> | Deletes a saved spawn | donutspawn.admin |
-
-Spawn names are case-insensitive and may contain letters, numbers, underscores, and hyphens (up to 32 characters).
+Players can also use `/rtp overworld`, `/rtp nether`, or `/rtp end`. `/wild` is an alias for `/rtp`.
 
 ## Teleport behavior
-- Selecting a spawn starts a five-second countdown.
-- The action bar displays the remaining time.
-- Any positional movement cancels the teleport (looking around does not).
-- Taking damage cancels the teleport.
-- Disconnecting cancels the pending teleport.
-- The destination preserves world, coordinates, yaw, and pitch.
+- Searches for a safe random location inside each dimension's configured radius.
+- Skips liquid, dangerous ground, ocean and river biome locations.
+- Uses asynchronous Paper chunk loading so chunk generation does not block the server thread.
+- Starts a five-second action-bar warmup after a safe location is found.
+- Movement or damage cancels the warmup; looking around does not.
+- Default cooldown is disabled.
 
-## Setup
-1. Put the JAR in the plugins folder.
-2. Restart the server.
-3. Stand at each desired location and run /setspawn <name>.
-4. Players can run /spawn and choose a location.
+## Configuration
+Edit `plugins/DonutRTP/config.yml`:
+- Set each dimension's `world` to your actual Bukkit world name.
+- Configure `center-x`, `center-z`, and `radius` separately for each dimension.
+- Set `enabled: false` to hide availability for a dimension (the menu entry remains visible but reports unavailable).
+- Set `settings.cooldown-seconds` to configure a cooldown.
 
-Locations are saved in plugins/DonutSMPSPawn/spawns.yml.
+Use `/rtp reload` after editing the config.
+
+Default world names are `world`, `world_nether`, and `world_the_end`. Change these if your server uses different names.
 
 ## Build
-Run mvn clean package. The output is target/DonutSMPSPawn.jar.
+Run `mvn clean package`. Output: `target/DonutRTP.jar`.
 
-GitHub Actions builds the JAR on every push and uploads it as a workflow artifact.
+GitHub Actions increments the plugin version and publishes a GitHub Release with the built JAR on each push to `main`.
