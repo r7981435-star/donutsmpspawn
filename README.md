@@ -1,34 +1,39 @@
-# DonutRTP
+# Lifesteal
 
-A DonutSMP-style random teleport plugin for Paper. Run `/rtp` to open the classic three-dimension selector.
+Paper plugin for a Lifesteal SMP.
 
-## Menu
-- Overworld (grass block)
-- Nether (netherrack)
-- End (end stone)
+## Mechanics
+- Players start with 10 hearts by default.
+- Every death costs the player one heart. If another player caused the death, the killer gains one heart.
+- At zero hearts, the player is eliminated and permanently banned until another player revives them.
+- Heart count controls the player's maximum health (two health points per heart).
+- Use a crafted Heart item to gain one heart, up to the configured maximum.
+- `/withdraw [amount]` turns hearts into physical Heart items. Players must keep at least one heart.
+- `/hearts` displays your current count.
 
-Players can also use `/rtp overworld`, `/rtp nether`, or `/rtp end`. `/wild` is an alias for `/rtp`.
+## Crafting
+- **Heart:** Nether Star in the center, surrounded by eight Gold Ingots.
+- **Revive Beacon:** Beacon in the center, surrounded by eight Diamonds.
+- Recipes create uniquely tagged items; renamed vanilla items cannot imitate them.
 
-## Teleport behavior
-- Searches for a safe random location inside each dimension's configured radius.
-- Skips liquid, dangerous ground, ocean and river biome locations.
-- Uses asynchronous Paper chunk loading so chunk generation does not block the server thread.
-- Starts a five-second action-bar warmup after a safe location is found.
-- Movement or damage cancels the warmup; looking around does not.
-- Default cooldown is disabled.
+## Revive beacons
+Place a crafted Revive Beacon and right-click it. Choose an eliminated player from the GUI. The beacon is consumed, the player is unbanned, and they return with the configured revived heart count. On their next join they receive Totem of Undying particles and the totem-pop sound.
+
+Only players eliminated by this plugin appear in the revive menu. Other server bans are not affected.
+
+## Commands
+- `/withdraw [amount]`
+- `/hearts`
+- `/lifesteal reload` (admin)
+- `/lifesteal sethearts <online-player> <amount>` (admin)
 
 ## Configuration
-Edit `plugins/DonutRTP/config.yml`:
-- Set each dimension's `world` to your actual Bukkit world name.
-- Configure `center-x`, `center-z`, and `radius` separately for each dimension.
-- Set `enabled: false` to disable a dimension (its menu entry remains visible but reports unavailable).
-- Set `settings.cooldown-seconds` to configure a cooldown.
-
-Use `/rtp reload` after editing the config.
-
-Default world names are `world`, `world_nether`, and `world_the_end`. Change these if your server uses different names.
+Edit `plugins/Lifesteal/config.yml`:
+- `starting-hearts`: starting hearts for new players (default 10)
+- `max-hearts`: maximum hearts (default 20)
+- `min-hearts`: minimum stored hearts (default 0; withdrawals still keep at least 1)
+- `revived-hearts`: hearts given after revival (default 10)
 
 ## Build
-Run `mvn clean package`. Output: `target/DonutRTP.jar`.
-
-GitHub Actions increments the plugin version and publishes a GitHub Release with the built JAR on each push to `main`.
+Run `mvn clean package`. Output: `target/Lifesteal.jar`.
+GitHub Actions builds with Java 21 and publishes a versioned release on pushes to main.
