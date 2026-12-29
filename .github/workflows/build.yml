@@ -1,4 +1,4 @@
-name: DonutRTP Build and Release
+name: Lifesteal Build and Release
 on:
   push:
     branches: [ main ]
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: donutrtp-release
+  group: lifesteal-release
   cancel-in-progress: true
 
 jobs:
@@ -20,16 +20,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-
-      # Pull requests are compile/test checks only. Main-branch pushes and
-      # manual runs create a versioned GitHub Release.
       - name: Increment plugin version
         if: github.event_name != 'pull_request'
         id: version
@@ -38,7 +34,7 @@ jobs:
           git fetch --tags --force
           latest_tag="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
           if [ -z "$latest_tag" ]; then
-            version="$(sed -n 's:.*<version>\([^<]*\)</version>.*:\1:p' pom.xml | head -n 1)"
+            version="$(sed -n 's:.*<version>\\([^<]*\\)</version>.*:\\1:p' pom.xml | head -n 1)"
             [ -n "$version" ] || version="1.0.0"
           else
             version="${latest_tag#v}"
@@ -52,8 +48,8 @@ jobs:
           version = os.environ["VERSION"]
           with open("pom.xml", encoding="utf-8") as f:
               pom = f.read()
-          pom, count = re.subn(r'(<artifactId>donutsmpspawn</artifactId>\s*<version>)[^<]+(</version>)',
-                               rf'\g<1>{version}\g<2>', pom, count=1)
+          pom, count = re.subn(r'(<artifactId>donutlifesteal</artifactId>\\s*<version>)[^<]+(</version>)',
+                               rf'\\g<1>{version}\\g<2>', pom, count=1)
           if count != 1:
               raise SystemExit("Could not locate project version in pom.xml")
           with open("pom.xml", "w", encoding="utf-8") as f:
@@ -73,25 +69,20 @@ jobs:
             git commit -m "chore: release v$version"
           fi
           git tag "v$version"
-          # Push only the version tag. The version is injected into pom.xml and plugin.yml
-          # for this build; avoiding a branch push prevents races with concurrent commits.
           git push origin "v$version"
-
       - name: Build plugin
         run: mvn --batch-mode clean package
-
       - name: Upload JAR as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DonutRTP
-          path: target/DonutRTP.jar
+          name: Lifesteal
+          path: target/Lifesteal.jar
           if-no-files-found: error
-
       - name: Publish GitHub Release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: DonutRTP v${{ steps.version.outputs.version }}
+          name: Lifesteal v${{ steps.version.outputs.version }}
           generate_release_notes: true
-          files: target/DonutRTP.jar
+          files: target/Lifesteal.jar
