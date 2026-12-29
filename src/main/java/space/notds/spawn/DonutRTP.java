@@ -34,13 +34,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-import java.util.concurrent.CompletionException;
 
 public final class DonutRTP extends JavaPlugin implements Listener {
     private static final int MENU_SIZE = 27;
     private static final int MAX_ATTEMPTS = 80;
     private final Random random = new Random();
     private final Map<UUID, PendingTeleport> pending = new HashMap<>();
+    private final Map<UUID, UUID> activeSearches = new HashMap<>();
     private final Map<UUID, Long> cooldowns = new HashMap<>();
 
     @Override
@@ -151,13 +151,16 @@ public final class DonutRTP extends JavaPlugin implements Listener {
             player.sendMessage(color("&cYou must wait &f" + remaining + "s &cbefore using RTP again."));
             return;
         }
+        UUID searchId = UUID.randomUUID();
+        activeSearches.put(player.getUniqueId(), searchId);
         player.sendMessage(color("&eFinding a safe location in the &f" + dimensionName(dimension) + "&e..."));
-        searchAttempt(player, dimension, world, 1);
+        searchAttempt(player, dimension, world, searchId, 1);
     }
 
-    private void searchAttempt(Player player, String dimension, World world, int attempt) {
-        if (!player.isOnline()) return;
+    private void searchAttempt(Player player, String dimension, World world, UUID searchId, int attempt) {
+        if (!player.isOnline() || !searchId.equals(activeSearches.get(player.getUniqueId()))) return;
         if (attempt > MAX_ATTEMPTS) {
+            activeSearches.remove(player.getUniqueId(), searchId);
             player.sendMessage(color("&cCouldn't find a safe location. Please try again."));
             return;
         }
@@ -169,19 +172,25 @@ public final class DonutRTP extends JavaPlugin implements Listener {
         int z = centerZ + random.nextInt(radius * 2 + 1) - radius;
         int chunkX = x >> 4;
         int chunkZ = z >> 4;
+        Location borderCheck = new Location(world, x, world.getMinHeight(), z);
+        if (!world.getWorldBorder().isInside(borderCheck)) {
+            searchAttempt(player, dimension, world, searchId, attempt + 1);
+            return;
+        }
 
         world.getChunkAtAsync(chunkX, chunkZ, true).whenComplete((chunk, error) ->
                 Bukkit.getScheduler().runTask(this, () -> {
-                    if (!player.isOnline()) return;
+                    if (!player.isOnline() || !searchId.equals(activeSearches.get(player.getUniqueId()))) return;
                     if (error != null || chunk == null) {
-                        searchAttempt(player, dimension, world, attempt + 1);
+                        searchAttempt(player, dimension, world, searchId, attempt + 1);
                         return;
                     }
                     Location safe = findSafeLocation(world, x, z, dimension);
                     if (safe == null) {
-                        searchAttempt(player, dimension, world, attempt + 1);
+                        searchAttempt(player, dimension, world, searchId, attempt + 1);
                         return;
                     }
+                    activeSearches.remove(player.getUniqueId(), searchId);
                     beginWarmup(player, safe, dimension);
                 }));
     }
@@ -247,6 +256,7 @@ public final class DonutRTP extends JavaPlugin implements Listener {
     }
 
     private void cancelPending(Player player, String reason) {
+        activeSearches.remove(player.getUniqueId());
         PendingTeleport old = pending.remove(player.getUniqueId());
         if (old == null) return;
         old.task().cancel();
@@ -275,7 +285,6 @@ public final class DonutRTP extends JavaPlugin implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         cancelPending(event.getPlayer(), null);
-        cooldowns.remove(event.getPlayer().getUniqueId());
     }
 
     private String defaultWorld(String dimension) {
