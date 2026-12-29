@@ -1,24 +1,8 @@
-# DonutRTP configuration
+# Lifesteal configuration
 settings:
-  # Set to 0 for no cooldown.
-  cooldown-seconds: 0
-
-dimensions:
-  overworld:
-    enabled: true
-    world: world
-    center-x: 0
-    center-z: 0
-    radius: 10000
-  nether:
-    enabled: true
-    world: world_nether
-    center-x: 0
-    center-z: 0
-    radius: 5000
-  end:
-    enabled: true
-    world: world_the_end
-    center-x: 0
-    center-z: 0
-    radius: 5000
+  starting-hearts: 10
+  max-hearts: 20
+  min-hearts: 0
+  revived-hearts: 10
+  # Player deaths cost one heart. A player kill also awards that heart to the killer.
+  hearts-per-kill: 1
